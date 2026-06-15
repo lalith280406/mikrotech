@@ -1,104 +1,113 @@
-export default function Home() {
+"use client";
 
-  const products = 125;
-  const orders = 57;
-  const customers = 342;
+import { useEffect, useState } from "react";
+
+export default function Home() {
+  const [products, setProducts] = useState<any[]>([]);
+  const [name, setName] = useState("");
+  const [price, setPrice] = useState("");
+
+  const loadProducts = async () => {
+    const res = await fetch("/api/products");
+    const data = await res.json();
+    setProducts(data);
+  };
+
+  useEffect(() => {
+    loadProducts();
+  }, []);
+
+  const addProduct = async () => {
+    await fetch("/api/products", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        name,
+        price,
+      }),
+    });
+
+    setName("");
+    setPrice("");
+
+    loadProducts();
+  };
+
+  const deleteProduct = async (id: number) => {
+    await fetch("/api/products", {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        id,
+      }),
+    });
+
+    loadProducts();
+  };
 
   return (
-
     <div
       style={{
         background: "#0f172a",
         minHeight: "100vh",
         color: "white",
         padding: "40px",
-        fontFamily: "Arial"
       }}
     >
-
-      <h1>MIKROTEK Dashboard</h1>
-
-      <p>
-        Welcome to the Next.js Admin Dashboard
-      </p>
+      <h1>MIKROTEK Admin Panel</h1>
 
       <br />
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(3,1fr)",
-          gap: "20px"
-        }}
-      >
-
-        <div
-          style={{
-            background: "#1e293b",
-            padding: "25px",
-            borderRadius: "12px",
-            textAlign: "center"
-          }}
-        >
-          <h2>Products</h2>
-          <h3>{products}</h3>
-        </div>
-
-        <div
-          style={{
-            background: "#1e293b",
-            padding: "25px",
-            borderRadius: "12px",
-            textAlign: "center"
-          }}
-        >
-          <h2>Orders</h2>
-          <h3>{orders}</h3>
-        </div>
-
-        <div
-          style={{
-            background: "#1e293b",
-            padding: "25px",
-            borderRadius: "12px",
-            textAlign: "center"
-          }}
-        >
-          <h2>Customers</h2>
-          <h3>{customers}</h3>
-        </div>
-
-      </div>
+      <input
+        placeholder="Product Name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
 
       <br />
       <br />
 
-      <div
-        style={{
-          background: "#1e293b",
-          padding: "25px",
-          borderRadius: "12px"
-        }}
-      >
+      <input
+        placeholder="Price"
+        value={price}
+        onChange={(e) => setPrice(e.target.value)}
+      />
 
-        <h2>Company Information</h2>
+      <br />
+      <br />
 
-        <p>
-          Company: MIKROTEK
-        </p>
+      <button onClick={addProduct}>
+        Add Product
+      </button>
 
-        <p>
-          Industry: Wire Drawing Dies & Precision Engineering
-        </p>
+      <br />
+      <br />
 
-        <p>
-          Location: Bangalore, India
-        </p>
+      {products.map((product) => (
+        <div
+          key={product.id}
+          style={{
+            background: "#1e293b",
+            padding: "15px",
+            marginBottom: "10px",
+            borderRadius: "10px",
+          }}
+        >
+          <h3>{product.name}</h3>
 
-      </div>
+          <p>₹ {product.price}</p>
 
+          <button
+            onClick={() => deleteProduct(product.id)}
+          >
+            Delete
+          </button>
+        </div>
+      ))}
     </div>
-
   );
-
 }
